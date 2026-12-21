@@ -86,7 +86,7 @@ def get_cov(X, e, add_intercept=True, homoskedastic=False):
 def rlassoEffect_wrapper(i, x, y, d, method='double selection', I3=None,
                          post=True, colnames_d=None, colnames_x=None,
                          intercept=True, model=True, homoskedastic=False,
-                         X_dependent_lambda=False, lambda_start=None, c=1.1,
+                         X_dependent_lambda=False, lambda_start=None, c=None,
                          gamma=None, numSim=5000, numIter=15, tol=10**(-5),
                          threshold=-np.inf, par=True, corecap=np.inf,
                          fix_seed=True, verbose=False):
@@ -201,7 +201,7 @@ def simul_ci(k=1, Omega=None, var=None, seed=0, fix_seed=True, verbose=False):
 def rlassoEffect(x, y, d, method='double selection', I3=None, post=True,
                  colnames_d=None, colnames_x=None, intercept=True,
                  model=True, homoskedastic=False, X_dependent_lambda=False,
-                 lambda_start=None, c=1.1, gamma=None, numSim=5000, numIter=15,
+                 lambda_start=None, c=None, gamma=None, numSim=5000, numIter=15,
                  tol=10**(-5), threshold=-np.inf, par=True, corecap=np.inf,
                  fix_seed=True):
     d = cvec(d)
@@ -243,7 +243,11 @@ def rlassoEffect(x, y, d, method='double selection', I3=None, post=True,
         if I.sum() == 0:
             I = None
 
-        x = np.concatenate([d, x[:, I[:,0]]], axis=1)
+        if I is None:
+            # No controls selected: regress y on d (and an intercept) only
+            x = d
+        else:
+            x = np.concatenate([d, x[:, I[:,0]]], axis=1)
 
         reg1 = lm(fit_intercept=True).fit(x, y)
 
@@ -387,7 +391,7 @@ class rlassoEffects():
     def __init__(self, x, y, index=None, method='partialling out', I3=None,
                  post=True, colnames=None, intercept=True, model=True,
                  homoskedastic=False, X_dependent_lambda=False,
-                 lambda_start=None, c=1.1, gamma=None, numSim=5000, numIter=15,
+                 lambda_start=None, c=None, gamma=None, numSim=5000, numIter=15,
                  tol=10**(-5), threshold=-np.inf, par_outer=True,
                  par_inner=False, par_any=True, corecap=np.inf, fix_seed=True,
                  verbose=False):
