@@ -243,7 +243,11 @@ def rlassoEffect(x, y, d, method='double selection', I3=None, post=True,
         if I.sum() == 0:
             I = None
 
-        x = np.concatenate([d, x[:, I[:,0]]], axis=1)
+        if I is None:
+            # No controls selected: regress y on d (and an intercept) only
+            x = d
+        else:
+            x = np.concatenate([d, x[:, I[:,0]]], axis=1)
 
         reg1 = lm(fit_intercept=True).fit(x, y)
 
