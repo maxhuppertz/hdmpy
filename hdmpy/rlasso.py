@@ -188,7 +188,7 @@ class rlasso:
     # Initialize gamma to None to get gamma=.1/log(n)
     def __init__(self, x, y, colnames=None, post=True, intercept=True,
                  model=True, homoskedastic=False, X_dependent_lambda=False,
-                 lambda_start=None, c=1.1, gamma=None, numSim=5000, numIter=15,
+                 lambda_start=None, c=None, gamma=None, numSim=5000, numIter=15,
                  tol=10**(-5), threshold=-np.inf, par=True, corecap=np.inf,
                  fix_seed=True):
         # Initialize internal variables
@@ -230,8 +230,10 @@ class rlasso:
         self.corecap = corecap
         self.fix_seed = fix_seed
 
-        if (self.post == False) and (self.c is None):
-            self.c = .5
+        # As in R's hdm: without post-lasso the default constant is c = 0.5,
+        # otherwise c = 1.1
+        if self.c is None:
+            self.c = .5 if self.post == False else 1.1
 
         if (
                 (self.post == False) and (self.homoskedastic == False)
